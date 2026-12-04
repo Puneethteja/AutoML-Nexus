@@ -13,15 +13,18 @@ from backend.utils.helper import set_global_seed
 app = FastAPI()
 logger = get_logger(__name__)
 
-allowed_origins = [
+default_origins = {"http://localhost:5173", "https://automl-nexus.vercel.app"}
+env_origins = {
     origin.strip().rstrip("/")
-    for origin in os.getenv("FRONTEND_URL", "http://localhost:5173").split(",")
+    for origin in os.getenv("FRONTEND_URL", "").split(",")
     if origin.strip()
-]
+}
+allowed_origins = sorted(default_origins | env_origins)
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
+    allow_origin_regex=r"^https://automl-nexus(-[a-z0-9-]+)?\.vercel\.app$",
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -85,6 +88,9 @@ def run_automl_async(task_id: str, data_path: str, target_column: str):
         return {"status": "completed", "result": task_store[task_id]["result"]}
     except Exception as e:
         task_store[task_id] = {"status": "failed", "error": str(e)}
+    finally:
+        if os.path.exists(data_path):
+            os.remove(data_path)
 @app.get("/status/{task_id}")
 async def get_status(task_id: str):
     return task_store.get(task_id, {"status": "not_found", "progress": 0})

@@ -56,11 +56,14 @@ function App() {
     formData.append("file", file);
     formData.append("target_column", targetColumn);
     try {
-      const response = await axios.post(`${API_URL}/start-training`, formData);
+      const response = await axios.post(`${API_URL}/start-training`, formData, {
+        timeout: 120000,
+      });
       pollStatus(response.data.task_id);
     } catch (err) {
       setStatus("idle");
-      alert("Failed to start pipeline.");
+      const detail = err.response?.data?.detail || err.message || "Unknown error";
+      alert(`Failed to start pipeline (${API_URL}): ${detail}`);
     }
   };
 
@@ -74,11 +77,12 @@ function App() {
           setResult(res.data.result);
           clearInterval(timer);
         } else if (res.data.status === "failed") {
-          throw new Error();
+          throw new Error(res.data.error || "Pipeline execution failed.");
         }
       } catch (err) {
         setStatus("idle");
         clearInterval(timer);
+        alert(err.message || "Failed while checking training status.");
       }
     }, 2000);
   };
