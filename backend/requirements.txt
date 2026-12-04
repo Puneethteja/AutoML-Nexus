@@ -1,8 +1,10 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pyyaml
 pandas
 numpy
 scikit-learn
 xgboost
-torch
 optuna
 joblib
-streamlit

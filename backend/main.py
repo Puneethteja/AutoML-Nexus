@@ -1,6 +1,6 @@
 import logging
 import math
-from unittest import result
+import os
 import uuid
 import pandas as pd
 from fastapi import FastAPI, BackgroundTasks, UploadFile, File, Form
@@ -13,9 +13,15 @@ from backend.utils.helper import set_global_seed
 app = FastAPI()
 logger = get_logger(__name__)
 
+allowed_origins = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv("FRONTEND_URL", "http://localhost:5173").split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"], 
+    allow_origins=allowed_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )

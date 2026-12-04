@@ -3,6 +3,8 @@ import axios from 'axios';
 import { Play, Loader2, FileSpreadsheet, RotateCcw, Download, CheckCircle2 } from 'lucide-react';
 import OptimizationChart from './components/OptimizationChart';
 
+const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/+$/, "");
+
 function App() {
   const [file, setFile] = useState(null);
   const [columns, setColumns] = useState([]); 
@@ -54,7 +56,7 @@ function App() {
     formData.append("file", file);
     formData.append("target_column", targetColumn);
     try {
-      const response = await axios.post("http://localhost:8000/start-training", formData);
+      const response = await axios.post(`${API_URL}/start-training`, formData);
       pollStatus(response.data.task_id);
     } catch (err) {
       setStatus("idle");
@@ -65,7 +67,7 @@ function App() {
   const pollStatus = (taskId) => {
     const timer = setInterval(async () => {
       try {
-        const res = await axios.get(`http://localhost:8000/status/${taskId}`);
+        const res = await axios.get(`${API_URL}/status/${taskId}`);
         setProgress(res.data.progress || 50);
         if (res.data.status === "completed") {
           setStatus("completed");

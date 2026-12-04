@@ -5,7 +5,7 @@ import numpy as np
 import random
 import hashlib
 import json
-import pkg_resources
+from importlib import metadata
 import datetime
 from sklearn.metrics import r2_score, accuracy_score
 from backend.data.preprocessing import DataPreprocessor
@@ -39,7 +39,12 @@ class AutoMLPipeline:
             file_hash = hashlib.md5(f.read()).hexdigest()
         
         relevant_pkgs = ['scikit-learn', 'numpy', 'pandas', 'optuna']
-        env = {pkg.key: pkg.version for pkg in pkg_resources.working_set if pkg.key in relevant_pkgs}
+        env = {}
+        for pkg in relevant_pkgs:
+            try:
+                env[pkg] = metadata.version(pkg)
+            except metadata.PackageNotFoundError:
+                pass
         
         manifest = {
             "run_id": file_hash[:8],
