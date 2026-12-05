@@ -8,7 +8,7 @@ logger = logging.getLogger(__name__)
 
 class DataSplitter:
     def __init__(self) -> None:
-        self.config = ConfigLoader.load("config\\config.yaml")
+        self.config = ConfigLoader.load("config/config.yaml")
         self.test_size = self.config.get("test_size", 0.2)
         self.val_size = self.config.get("validation_size", 0.1)
         self.random_state = self.config.get("random_state", 42)

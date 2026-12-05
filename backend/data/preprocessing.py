@@ -17,12 +17,16 @@ class DataPreprocessor:
 
     def _detect_column_types(self, x_df: pd.DataFrame) -> None:
         # Detect types
-        self.numeric_features = x_df.select_dtypes(include=["int64", "float64"]).columns.tolist()
-        self.categorical_features = x_df.select_dtypes(include=["object", "category", "bool"]).columns.tolist()
+        self.numeric_features = x_df.select_dtypes(include=["number"]).columns.tolist()
+        self.categorical_features = x_df.select_dtypes(exclude=["number"]).columns.tolist()
         logger.info(f"Detected {len(self.numeric_features)} num and {len(self.categorical_features)} cat features.")
 
     def fit_transform(self, x_df: pd.DataFrame) -> pd.DataFrame:
         self._detect_column_types(x_df)
+        if self.categorical_features:
+            x_df = x_df.copy()
+            for col in self.categorical_features:
+                x_df[col] = x_df[col].astype("object")
         
         numeric_transformer = Pipeline([
             ("imputer", SimpleImputer(strategy="mean")),

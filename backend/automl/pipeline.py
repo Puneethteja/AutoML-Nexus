@@ -2,12 +2,14 @@ import logging
 import os
 import joblib
 import numpy as np
+import pandas as pd
 import random
 import hashlib
 import json
 from importlib import metadata
 import datetime
 from sklearn.metrics import r2_score, accuracy_score
+from sklearn.preprocessing import LabelEncoder
 from backend.data.preprocessing import DataPreprocessor
 from backend.data.splitter import DataSplitter
 from backend.automl.detector import ProblemDetector
@@ -66,6 +68,9 @@ class AutoMLPipeline:
         try:
             task = self.detector.detect(y)
             logger.info(f"Pipeline initialized. Task detected: {task}")
+
+            if task == "classification":
+                y = pd.Series(LabelEncoder().fit_transform(y), index=y.index, name=y.name)
             
             x_processed = self.preprocessor.fit_transform(x)
             x_train, x_val, x_test, y_train, y_val, y_test = self.splitter.split(x_processed, y, task)

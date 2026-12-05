@@ -78,6 +78,8 @@ function App() {
           clearInterval(timer);
         } else if (res.data.status === "failed") {
           throw new Error(res.data.error || "Pipeline execution failed.");
+        } else if (res.data.status === "not_found") {
+          throw new Error("Training task not found (server may have restarted). Please try again.");
         }
       } catch (err) {
         setStatus("idle");

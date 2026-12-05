@@ -2,6 +2,7 @@ import logging
 import math
 import os
 import uuid
+import numpy as np
 import pandas as pd
 from fastapi import FastAPI, BackgroundTasks, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
@@ -48,7 +49,8 @@ async def start_training(
     background_tasks.add_task(run_automl_async, task_id, temp_path, target_column)
     return {"task_id": task_id}
 def clean_data(obj):
-
+    if isinstance(obj, np.generic):
+        obj = obj.item()
     if isinstance(obj, float):
         return obj if math.isfinite(obj) else None
     elif isinstance(obj, dict):
@@ -56,6 +58,7 @@ def clean_data(obj):
     elif isinstance(obj, list):
         return [clean_data(v) for v in obj]
     return obj
+
 def run_automl_async(task_id: str, data_path: str, target_column: str):
     try:
         def update_task_progress(p):
@@ -63,6 +66,9 @@ def run_automl_async(task_id: str, data_path: str, target_column: str):
 
         task_store[task_id]["status"] = "processing"
         df = pd.read_csv(data_path)
+        if target_column not in df.columns:
+            raise ValueError(f"Target column '{target_column}' not found in uploaded CSV.")
+        df = df.dropna(subset=[target_column])
         
         pipeline = AutoMLPipeline()
         

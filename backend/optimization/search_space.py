@@ -21,8 +21,6 @@ def get_search_space(trial: optuna.Trial, model_type: str, task_type: str):
         }
         if task_type == "regression":
             params["objective"] = "reg:squarederror"
-        else:
-            params["objective"] = "binary:logistic" if task_type == "binary" else "multi:softprob"
         return params
 
     elif model_type == "ann":
